@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Auriga Validation Suite API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: validation-runs
+    description: Validation run management
+  - name: metrics
+    description: Metrics engine
+  - name: field-trials
+    description: Field trial management
+  - name: accessibility
+    description: Accessibility evaluations
+  - name: research-debt
+    description: Research debt register
+  - name: regression
+    description: Regression testing
+  - name: readiness
+    description: Readiness level reporting
+  - name: observatory
+    description: Observatory integration
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,546 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Validation Runs
+  /validation-runs:
+    get:
+      operationId: listValidationRuns
+      tags: [validation-runs]
+      summary: List validation runs
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of validation runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValidationRun"
+    post:
+      operationId: createValidationRun
+      tags: [validation-runs]
+      summary: Create validation run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationRunInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRun"
+
+  /validation-runs/stats:
+    get:
+      operationId: getValidationRunStats
+      tags: [validation-runs]
+      summary: Stats breakdown by validation type
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRunStats"
+
+  /validation-runs/{id}:
+    get:
+      operationId: getValidationRun
+      tags: [validation-runs]
+      summary: Get validation run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Validation run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRun"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateValidationRun
+      tags: [validation-runs]
+      summary: Update validation run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationRunUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRun"
+    delete:
+      operationId: deleteValidationRun
+      tags: [validation-runs]
+      summary: Delete validation run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Metrics
+  /metrics:
+    get:
+      operationId: listMetrics
+      tags: [metrics]
+      summary: List metrics
+      parameters:
+        - name: runId
+          in: query
+          schema:
+            type: integer
+        - name: metricType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Metric"
+    post:
+      operationId: createMetric
+      tags: [metrics]
+      summary: Record a metric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MetricInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metric"
+
+  /metrics/summary:
+    get:
+      operationId: getMetricsSummary
+      tags: [metrics]
+      summary: Dashboard summary of all metric averages
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsSummary"
+
+  /metrics/{id}:
+    delete:
+      operationId: deleteMetric
+      tags: [metrics]
+      summary: Delete a metric record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Field Trials
+  /field-trials:
+    get:
+      operationId: listFieldTrials
+      tags: [field-trials]
+      summary: List field trials
+      responses:
+        "200":
+          description: List of field trials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FieldTrial"
+    post:
+      operationId: createFieldTrial
+      tags: [field-trials]
+      summary: Create field trial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldTrialInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldTrial"
+
+  /field-trials/stats:
+    get:
+      operationId: getFieldTrialStats
+      tags: [field-trials]
+      summary: Field trial breakdown by environment and user count
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldTrialStats"
+
+  /field-trials/{id}:
+    get:
+      operationId: getFieldTrial
+      tags: [field-trials]
+      summary: Get field trial
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Field trial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldTrial"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateFieldTrial
+      tags: [field-trials]
+      summary: Update field trial
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldTrialUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldTrial"
+    delete:
+      operationId: deleteFieldTrial
+      tags: [field-trials]
+      summary: Delete field trial
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Accessibility Evaluations
+  /accessibility:
+    get:
+      operationId: listAccessibilityEvaluations
+      tags: [accessibility]
+      summary: List accessibility evaluations
+      responses:
+        "200":
+          description: List of evaluations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccessibilityEvaluation"
+    post:
+      operationId: createAccessibilityEvaluation
+      tags: [accessibility]
+      summary: Create accessibility evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessibilityEvaluationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessibilityEvaluation"
+
+  /accessibility/{id}:
+    get:
+      operationId: getAccessibilityEvaluation
+      tags: [accessibility]
+      summary: Get accessibility evaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessibilityEvaluation"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAccessibilityEvaluation
+      tags: [accessibility]
+      summary: Update accessibility evaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessibilityEvaluationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessibilityEvaluation"
+    delete:
+      operationId: deleteAccessibilityEvaluation
+      tags: [accessibility]
+      summary: Delete accessibility evaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Research Debt
+  /research-debt:
+    get:
+      operationId: listResearchDebtItems
+      tags: [research-debt]
+      summary: List research debt items
+      responses:
+        "200":
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchDebtItem"
+    post:
+      operationId: createResearchDebtItem
+      tags: [research-debt]
+      summary: Create research debt item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchDebtItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchDebtItem"
+
+  /research-debt/{id}:
+    patch:
+      operationId: updateResearchDebtItem
+      tags: [research-debt]
+      summary: Update research debt item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchDebtItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchDebtItem"
+    delete:
+      operationId: deleteResearchDebtItem
+      tags: [research-debt]
+      summary: Delete research debt item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Regression Tests
+  /regression:
+    get:
+      operationId: listRegressionTests
+      tags: [regression]
+      summary: List regression test results
+      responses:
+        "200":
+          description: List of regression tests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegressionTest"
+    post:
+      operationId: createRegressionTest
+      tags: [regression]
+      summary: Create regression test result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegressionTestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegressionTest"
+
+  /regression/{id}:
+    delete:
+      operationId: deleteRegressionTest
+      tags: [regression]
+      summary: Delete regression test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Readiness
+  /readiness:
+    get:
+      operationId: getReadinessReport
+      tags: [readiness]
+      summary: Get current readiness level and detailed report
+      responses:
+        "200":
+          description: Readiness report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessReport"
+    post:
+      operationId: setReadinessLevel
+      tags: [readiness]
+      summary: Set or update readiness level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadinessInput"
+      responses:
+        "200":
+          description: Updated readiness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessReport"
+
+  # Observatory
+  /observatory:
+    get:
+      operationId: getObservatoryDashboard
+      tags: [observatory]
+      summary: Observatory dashboard - failures, regressions, research debt summary
+      responses:
+        "200":
+          description: Observatory data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObservatoryDashboard"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +586,604 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # Validation Run
+    ValidationRun:
+      type: object
+      required: [id, name, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          description: "unit | integration | simulation | field | user | scientific"
+        status:
+          type: string
+          description: "pending | running | passed | failed | cancelled"
+        description:
+          type: ["string", "null"]
+        version:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        passRate:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    ValidationRunInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        version:
+          type: string
+        notes:
+          type: string
+        passRate:
+          type: number
+
+    ValidationRunUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        version:
+          type: string
+        notes:
+          type: string
+        passRate:
+          type: number
+
+    ValidationRunStats:
+      type: object
+      required: [byType, byStatus, totalRuns, passRate]
+      properties:
+        byType:
+          type: array
+          items:
+            type: object
+            required: [type, count, passed, failed]
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+              passed:
+                type: integer
+              failed:
+                type: integer
+        byStatus:
+          type: array
+          items:
+            type: object
+            required: [status, count]
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+        totalRuns:
+          type: integer
+        passRate:
+          type: number
+
+    # Metrics
+    Metric:
+      type: object
+      required: [id, metricType, value, unit, createdAt]
+      properties:
+        id:
+          type: integer
+        runId:
+          type: ["integer", "null"]
+        metricType:
+          type: string
+          description: "distance_accuracy | bearing_accuracy | hazard_accuracy | guidance_accuracy | memory_accuracy | world_model_accuracy | latency | stability | battery_impact"
+        value:
+          type: number
+        unit:
+          type: string
+        confidence:
+          type: ["number", "null"]
+        environment:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MetricInput:
+      type: object
+      required: [metricType, value, unit]
+      properties:
+        runId:
+          type: integer
+        metricType:
+          type: string
+        value:
+          type: number
+        unit:
+          type: string
+        confidence:
+          type: number
+        environment:
+          type: string
+        notes:
+          type: string
+
+    MetricsSummary:
+      type: object
+      required: [byType, confidenceCalibration, recentTrend]
+      properties:
+        byType:
+          type: array
+          items:
+            type: object
+            required: [metricType, average, min, max, count, unit]
+            properties:
+              metricType:
+                type: string
+              average:
+                type: number
+              min:
+                type: number
+              max:
+                type: number
+              count:
+                type: integer
+              unit:
+                type: string
+        confidenceCalibration:
+          type: object
+          required: [averageDeclared, averageActual, calibrationScore]
+          properties:
+            averageDeclared:
+              type: number
+            averageActual:
+              type: number
+            calibrationScore:
+              type: number
+        recentTrend:
+          type: array
+          items:
+            type: object
+            required: [date, avgValue]
+            properties:
+              date:
+                type: string
+              avgValue:
+                type: number
+
+    # Field Trial
+    FieldTrial:
+      type: object
+      required: [id, name, environment, participantCount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        environment:
+          type: string
+          description: "indoor | outdoor"
+        participantCount:
+          type: integer
+        userType:
+          type: string
+          description: "single | multi"
+        status:
+          type: string
+          description: "planned | active | completed | cancelled"
+        sessionCount:
+          type: integer
+        isLongitudinal:
+          type: boolean
+        location:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        conductedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    FieldTrialInput:
+      type: object
+      required: [name, environment, participantCount]
+      properties:
+        name:
+          type: string
+        environment:
+          type: string
+        participantCount:
+          type: integer
+        userType:
+          type: string
+        status:
+          type: string
+        sessionCount:
+          type: integer
+        isLongitudinal:
+          type: boolean
+        location:
+          type: string
+        notes:
+          type: string
+        conductedAt:
+          type: string
+
+    FieldTrialUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        environment:
+          type: string
+        participantCount:
+          type: integer
+        userType:
+          type: string
+        status:
+          type: string
+        sessionCount:
+          type: integer
+        isLongitudinal:
+          type: boolean
+        location:
+          type: string
+        notes:
+          type: string
+        conductedAt:
+          type: string
+
+    FieldTrialStats:
+      type: object
+      required: [byEnvironment, byUserType, totalParticipants, completedTrials]
+      properties:
+        byEnvironment:
+          type: array
+          items:
+            type: object
+            required: [environment, count, participants]
+            properties:
+              environment:
+                type: string
+              count:
+                type: integer
+              participants:
+                type: integer
+        byUserType:
+          type: array
+          items:
+            type: object
+            required: [userType, count]
+            properties:
+              userType:
+                type: string
+              count:
+                type: integer
+        totalParticipants:
+          type: integer
+        completedTrials:
+          type: integer
+
+    # Accessibility Evaluation
+    AccessibilityEvaluation:
+      type: object
+      required: [id, trialId, participantId, usabilityScore, cognitiveLoadScore, guidanceClarityScore, audioEffectivenessScore, hapticEffectivenessScore, trustworthinessScore, createdAt]
+      properties:
+        id:
+          type: integer
+        trialId:
+          type: integer
+        participantId:
+          type: string
+        usabilityScore:
+          type: number
+        cognitiveLoadScore:
+          type: number
+        guidanceClarityScore:
+          type: number
+        audioEffectivenessScore:
+          type: number
+        hapticEffectivenessScore:
+          type: number
+        trustworthinessScore:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    AccessibilityEvaluationInput:
+      type: object
+      required: [trialId, participantId, usabilityScore, cognitiveLoadScore, guidanceClarityScore, audioEffectivenessScore, hapticEffectivenessScore, trustworthinessScore]
+      properties:
+        trialId:
+          type: integer
+        participantId:
+          type: string
+        usabilityScore:
+          type: number
+        cognitiveLoadScore:
+          type: number
+        guidanceClarityScore:
+          type: number
+        audioEffectivenessScore:
+          type: number
+        hapticEffectivenessScore:
+          type: number
+        trustworthinessScore:
+          type: number
+        notes:
+          type: string
+
+    AccessibilityEvaluationUpdate:
+      type: object
+      properties:
+        usabilityScore:
+          type: number
+        cognitiveLoadScore:
+          type: number
+        guidanceClarityScore:
+          type: number
+        audioEffectivenessScore:
+          type: number
+        hapticEffectivenessScore:
+          type: number
+        trustworthinessScore:
+          type: number
+        notes:
+          type: string
+
+    # Research Debt
+    ResearchDebtItem:
+      type: object
+      required: [id, title, category, severity, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+          description: "metric_flaw | bias | dataset_leakage | methodology | coverage_gap"
+        severity:
+          type: string
+          description: "critical | high | medium | low"
+        status:
+          type: string
+          description: "open | in_progress | resolved | deferred"
+        description:
+          type: ["string", "null"]
+        affectedMetrics:
+          type: ["string", "null"]
+        resolution:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    ResearchDebtItemInput:
+      type: object
+      required: [title, category, severity]
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        affectedMetrics:
+          type: string
+        resolution:
+          type: string
+
+    ResearchDebtItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        affectedMetrics:
+          type: string
+        resolution:
+          type: string
+
+    # Regression Test
+    RegressionTest:
+      type: object
+      required: [id, metricType, currentVersion, currentValue, baselineValue, previousValue, regressionDetected, createdAt]
+      properties:
+        id:
+          type: integer
+        metricType:
+          type: string
+        currentVersion:
+          type: string
+        currentValue:
+          type: number
+        baselineValue:
+          type: number
+        previousValue:
+          type: number
+        regressionDetected:
+          type: boolean
+        deltaFromBaseline:
+          type: ["number", "null"]
+        deltaFromPrevious:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RegressionTestInput:
+      type: object
+      required: [metricType, currentVersion, currentValue, baselineValue, previousValue]
+      properties:
+        metricType:
+          type: string
+        currentVersion:
+          type: string
+        currentValue:
+          type: number
+        baselineValue:
+          type: number
+        previousValue:
+          type: number
+        notes:
+          type: string
+
+    # Readiness
+    ReadinessReport:
+      type: object
+      required: [currentLevel, levelHistory, criteria, updatedAt]
+      properties:
+        currentLevel:
+          type: string
+          description: "prototype | alpha | beta | pilot | production | research_complete"
+        levelHistory:
+          type: array
+          items:
+            type: object
+            required: [level, setAt, notes]
+            properties:
+              level:
+                type: string
+              setAt:
+                type: string
+              notes:
+                type: ["string", "null"]
+        criteria:
+          type: object
+          required: [validationRunsPassed, fieldTrialsCompleted, accessibilityScore, regressionsFree, researchDebtCritical]
+          properties:
+            validationRunsPassed:
+              type: boolean
+            fieldTrialsCompleted:
+              type: boolean
+            accessibilityScore:
+              type: number
+            regressionsFree:
+              type: boolean
+            researchDebtCritical:
+              type: integer
+        updatedAt:
+          type: string
+
+    ReadinessInput:
+      type: object
+      required: [level]
+      properties:
+        level:
+          type: string
+        notes:
+          type: string
+
+    # Observatory
+    ObservatoryDashboard:
+      type: object
+      required: [recentFailures, metricRegressions, openResearchDebt, validationCoverage, systemHealth]
+      properties:
+        recentFailures:
+          type: array
+          items:
+            type: object
+            required: [id, name, type, failedAt]
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              type:
+                type: string
+              failedAt:
+                type: string
+        metricRegressions:
+          type: array
+          items:
+            type: object
+            required: [id, metricType, deltaFromBaseline, detectedAt]
+            properties:
+              id:
+                type: integer
+              metricType:
+                type: string
+              deltaFromBaseline:
+                type: number
+              detectedAt:
+                type: string
+        openResearchDebt:
+          type: array
+          items:
+            type: object
+            required: [id, title, severity, category]
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              severity:
+                type: string
+              category:
+                type: string
+        validationCoverage:
+          type: object
+          required: [unit, integration, simulation, field, user, scientific]
+          properties:
+            unit:
+              type: integer
+            integration:
+              type: integer
+            simulation:
+              type: integer
+            field:
+              type: integer
+            user:
+              type: integer
+            scientific:
+              type: integer
+        systemHealth:
+          type: object
+          required: [overallScore, status]
+          properties:
+            overallScore:
+              type: number
+            status:
+              type: string

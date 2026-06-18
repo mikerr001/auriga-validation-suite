@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Auriga Validation Suite"
+version = "1.0.0"
+id = "artifacts/auriga-validation-suite"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20173
+
+[services.development]
+run = "pnpm --filter @workspace/auriga-validation-suite run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/auriga-validation-suite", "run", "build" ]
+publicDir = "artifacts/auriga-validation-suite/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20173"
+BASE_PATH = "/"

@@ -1,0 +1,209 @@
+PROJECT AURIGA
+
+Repository: auriga-validation-suite
+
+Act as a Principal Validation Scientist, Research Methodologist, Robotics Evaluator, Accessibility Research Lead, and Quality Assurance Architect.
+
+You are building the Validation Suite for Project Auriga.
+
+MISSION
+
+Create the definitive framework for evaluating whether Auriga works.
+
+PRIMARY OBJECTIVES
+
+1. Validation Methodology
+
+Define:
+
+unit validation
+
+integration validation
+
+simulation validation
+
+field validation
+
+user validation
+
+scientific validation
+
+---
+
+2. Metrics Framework
+
+Measure:
+
+distance accuracy
+
+bearing accuracy
+
+hazard accuracy
+
+guidance accuracy
+
+memory accuracy
+
+world model accuracy
+
+latency
+
+stability
+
+battery impact
+
+---
+
+3. Human Field Trials
+
+Support:
+
+single-user trials
+
+multi-user trials
+
+indoor environments
+
+outdoor environments
+
+repeated sessions
+
+longitudinal studies
+
+---
+
+4. Accessibility Evaluation
+
+Measure:
+
+usability
+
+cognitive load
+
+guidance clarity
+
+audio effectiveness
+
+haptic effectiveness
+
+trustworthiness
+
+---
+
+5. Confidence Calibration
+
+Determine whether:
+
+0.9 confidence means 90% correctness.
+
+Evaluate calibration quality.
+
+---
+
+6. Research Reporting
+
+Generate:
+
+technical reports
+
+validation reports
+
+scientific summaries
+
+publication-ready outputs
+
+---
+
+7. Regression Testing
+
+Prevent future updates from degrading performance.
+
+Automatically compare:
+
+current version
+
+previous version
+
+baseline version
+
+---
+
+8. Observatory Integration
+
+Track:
+
+validation failures
+
+metric regressions
+
+research debt candidates
+
+---
+
+9. Readiness Levels
+
+Define:
+
+Prototype
+
+Alpha
+
+Beta
+
+Pilot
+
+Production
+
+Research Complete
+
+Generate readiness reports.
+
+---
+
+SELF-VALIDATION
+
+Validate the validation framework itself.
+
+Detect metric flaws.
+
+Detect bias.
+
+Detect dataset leakage.
+
+---
+
+HUMAN VALIDATION
+
+Generate structured protocols for:
+
+researchers
+
+engineers
+
+blind participants
+
+reviewers
+
+---
+
+OUTPUTS
+
+Generate:
+
+validation framework
+
+metrics engine
+
+field testing protocols
+
+evaluation dashboards
+
+report generators
+
+research debt register
+
+documentation
+
+architecture compliance report
+
+Only build the Validation Suite.
